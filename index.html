@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020"><title>VOICELY AI — Speak. Understand. Act.</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top"><div class="brand"><span class="mark">V</span><div><b>VOICELY AI</b><small>Speak. Understand. Act.</small></div></div><span class="pill">Civic voice assistant</span></header>
+<main>
+<section class="hero"><p class="eyebrow">YOUR VOICE. YOUR COMMUNITY.</p><h1>Make your area<br><em>better, together.</em></h1><p class="sub">Tell us about a civic problem in your own words. We'll help turn it into a clear complaint.</p>
+<div class="language"><label for="language">Conversation language</label><select id="language"><option value="te-IN">తెలుగు (Telugu)</option><option value="en-IN">English</option><option value="hi-IN">हिन्दी (Hindi)</option><option value="ta-IN">தமிழ் (Tamil)</option><option value="kn-IN">ಕನ್ನಡ (Kannada)</option><option value="ml-IN">മലയാളം (Malayalam)</option><option value="bn-IN">বাংলা (Bengali)</option></select></div>
+<div class="mic-wrap"><button id="mic" class="mic" aria-label="Start speaking"><span id="micIcon">🎙</span></button><div id="micStatus" class="mic-status">Tap the microphone and describe the problem</div><small class="hint">Allow microphone access when your browser asks.</small></div>
+<div class="or">OR TYPE YOUR COMPLAINT</div><textarea id="description" rows="3" placeholder="Example: There is a large pothole near the main gate of my school..."></textarea>
+<div class="actions"><button id="analyze" class="primary">Understand complaint →</button><button id="clear" class="secondary">Clear</button></div>
+</section>
+<section id="details" class="panel hidden">
+<div class="section-head"><span class="step">01</span><div><h2>Let's complete the details</h2><p>Check the transcript and add what's missing.</p></div></div>
+<label for="transcript">Recognized / typed complaint</label><textarea id="transcript" rows="3"></textarea>
+<div class="grid"><div><label for="category">Issue category</label><select id="category"><option>Road damage / Pothole</option><option>Garbage / Waste</option><option>Drainage / Sewage</option><option>Broken streetlight</option><option>Water supply</option><option>Other civic issue</option></select></div>
+<div><label for="severity">Severity</label><select id="severity"><option>Normal</option><option>Urgent</option><option>Safety hazard</option></select></div></div>
+<label for="location">Area / address</label><input id="location" placeholder="Area, street, village or ward">
+<label for="landmark">Nearest landmark</label><input id="landmark" placeholder="School, bus stop, temple, shop...">
+<label for="photo">Optional photo evidence</label><input id="photo" type="file" accept="image/*" capture="environment">
+<div class="actions"><button id="prepare" class="primary">Prepare complaint →</button></div>
+</section>
+<section id="review" class="panel hidden">
+<div class="section-head"><span class="step">02</span><div><h2>Review your complaint</h2><p>Read it carefully. Nothing is submitted without your approval.</p></div></div>
+<div id="complaintCard" class="complaint"></div>
+<div id="photoPreview"></div>
+<div class="actions"><button id="speakBack" class="secondary">🔊 Read aloud</button><button id="edit" class="secondary">Edit details</button><button id="approve" class="primary">I approve — save complaint</button></div>
+</section>
+<section id="result" class="panel hidden">
+<div class="success-icon">✓</div><h2>Complaint saved on this device</h2><p id="resultText"></p><div class="notice"><b>Important:</b> This prototype has not filed your complaint with a municipality. Use the generated complaint to submit it through your official local civic channel.</div>
+<button id="newComplaint" class="primary">Create another complaint</button>
+</section>
+<section class="panel history"><div class="section-head"><span class="step">↺</span><div><h2>My complaint history</h2><p>Saved locally in this browser on this device.</p></div></div><div id="historyList" class="history-list">No complaints saved yet.</div></section>
+</main>
+<footer>VOICELY AI · Prototype demonstration · No official municipal integration enabled</footer>
+<script src="app.js"></script>
+</body></html>
