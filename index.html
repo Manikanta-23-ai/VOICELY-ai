@@ -1,41 +1,216 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1020"><title>VOICELY AI — Speak. Understand. Act.</title>
-<link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VOICELY AI — Speak Your Problem. Make Your City Better.</title>
+  <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-<header class="top"><div class="brand"><span class="mark">V</span><div><b>VOICELY AI</b><small>Speak. Understand. Act.</small></div></div><span class="pill">Civic voice assistant</span></header>
-<main>
-<section class="hero"><p class="eyebrow">YOUR VOICE. YOUR COMMUNITY.</p><h1>Make your area<br><em>better, together.</em></h1><p class="sub">Tell us about a civic problem in your own words. We'll help turn it into a clear complaint.</p>
-<div class="language"><label for="language">Conversation language</label><select id="language"><option value="te-IN">తెలుగు (Telugu)</option><option value="en-IN">English</option><option value="hi-IN">हिन्दी (Hindi)</option><option value="ta-IN">தமிழ் (Tamil)</option><option value="kn-IN">ಕನ್ನಡ (Kannada)</option><option value="ml-IN">മലയാളം (Malayalam)</option><option value="bn-IN">বাংলা (Bengali)</option></select></div>
-<div class="mic-wrap"><button id="mic" class="mic" aria-label="Start speaking"><span id="micIcon">🎙</span></button><div id="micStatus" class="mic-status">Tap the microphone and describe the problem</div><small class="hint">Allow microphone access when your browser asks.</small></div>
-<div class="or">OR TYPE YOUR COMPLAINT</div><textarea id="description" rows="3" placeholder="Example: There is a large pothole near the main gate of my school..."></textarea>
-<div class="actions"><button id="analyze" class="primary">Understand complaint →</button><button id="clear" class="secondary">Clear</button></div>
-</section>
-<section id="details" class="panel hidden">
-<div class="section-head"><span class="step">01</span><div><h2>Let's complete the details</h2><p>Check the transcript and add what's missing.</p></div></div>
-<label for="transcript">Recognized / typed complaint</label><textarea id="transcript" rows="3"></textarea>
-<div class="grid"><div><label for="category">Issue category</label><select id="category"><option>Road damage / Pothole</option><option>Garbage / Waste</option><option>Drainage / Sewage</option><option>Broken streetlight</option><option>Water supply</option><option>Other civic issue</option></select></div>
-<div><label for="severity">Severity</label><select id="severity"><option>Normal</option><option>Urgent</option><option>Safety hazard</option></select></div></div>
-<label for="location">Area / address</label><input id="location" placeholder="Area, street, village or ward">
-<label for="landmark">Nearest landmark</label><input id="landmark" placeholder="School, bus stop, temple, shop...">
-<label for="photo">Optional photo evidence</label><input id="photo" type="file" accept="image/*" capture="environment">
-<div class="actions"><button id="prepare" class="primary">Prepare complaint →</button></div>
-</section>
-<section id="review" class="panel hidden">
-<div class="section-head"><span class="step">02</span><div><h2>Review your complaint</h2><p>Read it carefully. Nothing is submitted without your approval.</p></div></div>
-<div id="complaintCard" class="complaint"></div>
-<div id="photoPreview"></div>
-<div class="actions"><button id="speakBack" class="secondary">🔊 Read aloud</button><button id="edit" class="secondary">Edit details</button><button id="approve" class="primary">I approve — save complaint</button></div>
-</section>
-<section id="result" class="panel hidden">
-<div class="success-icon">✓</div><h2>Complaint saved on this device</h2><p id="resultText"></p><div class="notice"><b>Important:</b> This prototype has not filed your complaint with a municipality. Use the generated complaint to submit it through your official local civic channel.</div>
-<button id="newComplaint" class="primary">Create another complaint</button>
-</section>
-<section class="panel history"><div class="section-head"><span class="step">↺</span><div><h2>My complaint history</h2><p>Saved locally in this browser on this device.</p></div></div><div id="historyList" class="history-list">No complaints saved yet.</div></section>
-</main>
-<footer>VOICELY AI · Prototype demonstration · No official municipal integration enabled</footer>
-<script src="app.js"></script>
-</body></html>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">V</div>
+        <div>
+          <span class="brand-name">VOICELY AI</span>
+          <span class="brand-badge">Local Prototype</span>
+        </div>
+      </div>
+      <div class="api-status-pill" id="apiHealthBadge" title="Backend connection status">
+        <span class="status-dot"></span>
+        <span id="apiHealthText">Checking backend...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- Hero Section -->
+    <section class="hero-card">
+      <div class="hero-content">
+        <p class="hero-eyebrow">Multilingual Voice-First Civic Assistant</p>
+        <h1>Speak Your Problem. Make Your City Better.</h1>
+        <p class="hero-subtitle">
+          Report potholes, uncollected garbage, sewage overflows, broken streetlights, or water supply issues in your preferred Indian language—without filling out complicated forms.
+        </p>
+      </div>
+    </section>
+
+    <!-- Notice Banner -->
+    <section class="notice-banner" role="note" aria-label="Prototype disclosure">
+      <strong>Prototype Disclosure:</strong> Voice recognition and speech synthesis run directly in your browser using the Web Speech API. Complaints are stored <strong>locally in SQLite</strong> with status <code>Saved locally</code> and are <strong>not transmitted to any municipal or government authority</strong>.
+    </section>
+
+    <div class="workspace-grid">
+      <!-- Left Column: Voice & Complaint Form -->
+      <section class="card form-card" aria-labelledby="reportHeading">
+        <div class="card-header">
+          <h2 id="reportHeading">1. Record or Type Your Civic Issue</h2>
+          <p class="card-desc">Choose your language, tap the microphone, or use text input fallback.</p>
+        </div>
+
+        <!-- Language Selector -->
+        <div class="form-group">
+          <label for="languageSelect">Preferred Indian Language</label>
+          <select id="languageSelect" name="language">
+            <option value="en-IN">English (India) — en-IN</option>
+            <option value="te-IN">Telugu (తెలుగు) — te-IN</option>
+            <option value="hi-IN">Hindi (हिन्दी) — hi-IN</option>
+            <option value="ta-IN">Tamil (தமிழ்) — ta-IN</option>
+            <option value="kn-IN">Kannada (ಕನ್ನಡ) — kn-IN</option>
+            <option value="ml-IN">Malayalam (മലയാളം) — ml-IN</option>
+            <option value="bn-IN">Bengali (বাংলা) — bn-IN</option>
+          </select>
+        </div>
+
+        <!-- Microphone Control Zone -->
+        <div class="voice-box" id="voiceBox">
+          <div class="mic-controls">
+            <button type="button" id="startRecordBtn" class="btn-mic" aria-label="Start microphone recording">
+              <span class="mic-icon" aria-hidden="true">🎤</span>
+              <span id="micBtnLabel">Start Speaking</span>
+            </button>
+            <button type="button" id="stopRecordBtn" class="btn btn-secondary" disabled>
+              Stop
+            </button>
+          </div>
+          <div class="voice-status" id="voiceStatus" role="status" aria-live="polite">
+            Ready. Click "Start Speaking" and describe the civic issue clearly.
+          </div>
+          <div class="fallback-note" id="speechSupportNotice"></div>
+        </div>
+
+        <!-- Transcription & Form -->
+        <form id="complaintForm" novalidate>
+          <div class="form-group">
+            <div class="label-row">
+              <label for="descriptionInput">Complaint Description (Editable Transcript) <span class="req">*</span></label>
+              <button type="button" id="clearTextBtn" class="btn-link">Clear</button>
+            </div>
+            <textarea
+              id="descriptionInput"
+              name="description"
+              rows="4"
+              placeholder="Your spoken words will appear here, or you can type your complaint directly..."
+              required
+            ></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="categorySelect">Issue Category</label>
+              <select id="categorySelect" name="category">
+                <option value="Auto-detect (Keyword Rules)">Auto-detect (Keyword Rules)</option>
+                <option value="Road damage and potholes">Road damage and potholes</option>
+                <option value="Garbage and waste">Garbage and waste</option>
+                <option value="Drainage and sewage problems">Drainage and sewage problems</option>
+                <option value="Broken streetlights">Broken streetlights</option>
+                <option value="Water supply issues">Water supply issues</option>
+                <option value="Other civic problems">Other civic problems</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="severitySelect">Severity Level</label>
+              <select id="severitySelect" name="severity">
+                <option value="Low">Low — Minor inconvenience</option>
+                <option value="Medium" selected>Medium — Needs attention</option>
+                <option value="High">High — Safety or health hazard</option>
+                <option value="Critical">Critical — Immediate danger</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="locationInput">Area / Street / Ward <span class="req">*</span></label>
+              <input
+                type="text"
+                id="locationInput"
+                name="location"
+                placeholder="e.g., MG Road, Ward 12, Nuzvid"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="landmarkInput">Nearby Landmark (Optional)</label>
+              <input
+                type="text"
+                id="landmarkInput"
+                name="landmark"
+                placeholder="e.g., Near Government Hospital"
+              />
+            </div>
+          </div>
+
+          <!-- Optional Photo Preview (Client-Side Only) -->
+          <div class="form-group">
+            <label for="photoInput">Optional Photo Evidence (Local Preview Only)</label>
+            <input type="file" id="photoInput" accept="image/*" class="file-input" />
+            <div id="photoPreviewContainer" class="photo-preview hidden">
+              <img id="photoPreviewImg" alt="Selected civic issue preview" />
+              <div class="photo-preview-meta">
+                <span id="photoFileName"></span>
+                <button type="button" id="removePhotoBtn" class="btn-link">Remove photo</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Voice Readback & Explicit Confirmation -->
+          <div class="confirmation-panel">
+            <div class="readback-row">
+              <button type="button" id="readAloudBtn" class="btn btn-outline">
+                🔊 Read Complaint Aloud
+              </button>
+              <button type="button" id="voiceConfirmBtn" class="btn btn-outline">
+                🎙️ Voice Confirm ("Yes")
+              </button>
+            </div>
+
+            <label class="checkbox-label" for="confirmCheckbox">
+              <input type="checkbox" id="confirmCheckbox" required />
+              <span>
+                I have reviewed the transcript and confirm this record should be saved locally in the prototype database.
+              </span>
+            </label>
+          </div>
+
+          <div id="formFeedback" class="feedback-banner hidden" role="alert"></div>
+
+          <button type="submit" id="submitBtn" class="btn btn-primary btn-full">
+            Save Complaint Locally
+          </button>
+        </form>
+      </section>
+
+      <!-- Right Column: Saved Local History -->
+      <section class="card history-card" aria-labelledby="historyHeading">
+        <div class="card-header history-header">
+          <div>
+            <h2 id="historyHeading">2. Local Complaint History</h2>
+            <p class="card-desc">Fetched live from SQLite via <code>GET /api/complaints</code>.</p>
+          </div>
+          <button type="button" id="refreshHistoryBtn" class="btn btn-secondary btn-sm">
+            Refresh
+          </button>
+        </div>
+
+        <div id="historyStats" class="history-stats">Loading records...</div>
+        <div id="complaintsList" class="complaints-list"></div>
+      </section>
+    </div>
+
+    <!-- Footer Limitations & Privacy -->
+    <footer class="footer-card">
+      <h3>Privacy, Architecture & Honest Limitations</h3>
+      <ul>
+        <li><strong>Local Storage Only:</strong> All entries are saved to <code>voicely.db</code> (SQLite) on your local machine. No data leaves your computer except browser-native speech services where supported.</li>
+        <li><strong>No Government Integration:</strong> This hackathon prototype does not submit tickets to municipal portals or track official government resolution.</li>
+        <li><strong>Rule-Based Categorization:</strong> Automatic category selection uses transparent keyword matching—not an external machine learning model.</li>
+      </ul>
+    </footer>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

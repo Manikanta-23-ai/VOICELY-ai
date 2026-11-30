@@ -1,0 +1,13 @@
+services:
+  voicely-ai:
+    build: .
+    container_name: voicely-ai-app
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_HOST=0.0.0.0
+      - APP_PORT=8000
+      - DATABASE_PATH=/app/voicely.db
+    volumes:
+      - ./voicely.db:/app/voicely.db
+    restart: unless-stopped
